@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GamerStore — Поринь у нові світи</title>
+    <style>
+        /* Базові стилі */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            scroll-behavior: smooth; /* Плавна прокрутка при кліку на меню */
+        }
+
+        body {
+            background-color: #0b0c0c;
+            color: #ffffff;
+            line-height: 1.5;
+            padding-bottom: 60px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Хедер / Шапка сайту */
+        header {
+            background-color: #111213;
+            padding: 22px 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid #1a1c1e;
+        }
+
+        .header-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: 0.5px;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: #2bd9a0;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 25px;
+            align-items: center;
+        }
+
+        nav ul li a {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 15px;
+            transition: color 0.2s ease;
+            cursor: pointer;
+        }
+
+        nav ul li a:hover {
+            color: #2bd9a0;
+        }
+
+        /* Кнопка кошика */
+        .cart-btn {
+            border: 1px solid #2bd9a0;
+            color: #ffffff;
+            background: transparent;
+            padding: 6px 18px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .cart-btn.bump {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px rgba(43, 217, 160, 0.4);
+        }
+
+        .cart-btn span {
+            color: #2bd9a0;
+            font-weight: 700;
+        }
+
+        /* Головний баннер */
+        .hero {
+            margin-top: 30px;
+            margin-bottom: 40px;
+        }
+
+        .hero-banner {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.8)), 
+                        url('https://images.unsplash.com/photo-1542751371-adc38448a05e?q=80&w=1200&auto=format&fit=crop') no-repeat center center/cover;
+            height: 300px;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 0 40px;
+            border: 1px solid #1a1c1e;
+        }
+
+        .hero-banner h1 {
+            font-size: 36px;
+            color: #2bd9a0;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .hero-banner p {
+            max-width: 680px;
+            color: #b3b3b3;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* Секції каталогу */
+        .catalog-section {
+            margin-bottom: 50px;
+            scroll-margin-top: 100px; /* Відступ зверху при прокрутці, щоб хедер не перекривав заголовок */
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .section-title::before {
+            content: '';
+            display: inline-block;
+            width: 3px;
+            height: 22px;
+            background-color: #2bd9a0;
+        }
+
+        /* Сітки товарів */
+        .games-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .games-grid-wide {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .games-grid-2col {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        /* Структура картки */
+        .game-card {
+            background-color: #111213;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #1a1c1e;
+            position: relative;
+            transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-2px);
+            border-color: #2bd9a0;
+        }
+
+        /* Широкий формат для Cyberpunk */
+        .game-card.wide-format {
+            flex-direction: column;
+        }
+
+        .game-card.wide-format .game-img {
+            height: 240px;
+        }
+
+        .game-img-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .game-img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Бейджики (Новинка, Знижки) */
+        .badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 700;
+            border-radius: 4px;
+            text-transform: uppercase;
+        }
+
+        .badge-cyan {
+            background-color: #00ffff;
+            color: #000000;
+        }
+
+        .badge-red {
+            background-color: #ff3b30;
+            color: #ffffff;
+        }
+
+        .game-info {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .game-title {
+            font-size: 16px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+
+        .game-desc {
+            color: #8a8d90;
+            font-size: 13px;
+            line-height: 1.5;
+            margin-bottom: 25px;
+            flex-grow: 1;
+        }
+
+        .game-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+        }
+
+        .game-price-block {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .old-price {
+            font-size: 12px;
+            color: #555555;
+            text-decoration: line-through;
+            margin-bottom: 2px;
+        }
+
+        .game-price {
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+
+        /* Кнопка замовлення */
+        .buy-btn {
+            background: transparent;
+            border: 1px solid #2bd9a0;
+            color: #2bd9a0;
+            padding: 6px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .buy-btn:hover {
+            background-color: #2bd9a0;
+            color: #111213;
+        }
+
+        /* Адаптивність */
+        @media (max-width: 950px) {
+            .games-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 700px) {
+            .games-grid, .games-grid-2col {
+                grid-template-columns: 1fr;
+            }
+            .header-wrapper {
+                flex-direction: column;
+                gap: 15px;
+            }
+            .hero-banner h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Шапка сайту -->
+    <header>
+        <div class="container header-wrapper">
+            <a href="#" class="logo">Gamer<span>Store</span></a>
+            <nav>
+                <ul>
+                    <li><a href="#hits">Хіти</a></li>
+                    <li><a href="#news">Новинки</a></li>
+                    <li><a href="#discounts">Знижки</a></li>
+                    <li>
+                        <button class="cart-btn">
+                            <svg width="14" height="14" fill="#2bd9a0" viewBox="0 0 16 16" style="vertical-align: middle; margin-right: 2px;">
+                                <path d="M0 1.5A.5.5 0 0 1 .5 1H2a.5.5 0 0 1 .485.379L2.89 3H14.5a.5.5 0 0 1 .491.592l-1.5 8A.5.5 0 0 1 13 12H4a.5.5 0 0 1-.491-.408L2.01 3.607 1.61 2H.5a.5.5 0 0 1-.5-.5zM3.102 4l1.313 7h8.17l1.313-7H3.102zM5 12a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm7 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/>
+                            </svg>
+                            Кошик: <span id="cart-count">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <!-- Банер -->
+        <section class="hero">
+            <div class="hero-banner">
+                <h1>Поринь у нові світи</h1>
+                <p>Найкращий вибір ігор на будь-який смак: від хардкорних виживалок та темного фентезі до легендарних ретро-проєктів.</p>
+            </div>
+        </section>
+
+        <!-- ХІТИ ПРОДАЖІВ -->
+        <section class="catalog-section" id="hits">
+            <h2 class="section-title">Хіти продажів</h2>
+            <div class="games-grid">
+                
+                <div class="game-card">
+                    <div class="game-img-container">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpJoN6SHISygIL9SjAnWZogM2wlV9jONTwsASnjqqYyN8a9uieZxmIfOqeWYKvgvuBlSUDk6kUFrJsPoBJe8iKw-ORqtouvh6kqW7Zw1TR&s=10" alt="Dark Souls II" class="game-img">
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">Dark Souls II: Scholar of the First Sin</div>
+                        <div class="game-desc">Випробуйте свої сили у темному фентезі. Знайдіть легендарну Крижану рапіру та здолайте найскладніших босів.</div>
+                        <div class="game-footer">
+                            <div class="game-price-block">
+                                <span class="game-price">799 ₴</span>
+                            </div>
+                            <button class="buy-btn" onclick="addToCart()">В кошик</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-img-container">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSTiQMEXaIVW1zKIiuEURx91tFPQeumf4il6tLSv9Gh3dT1BJ8EikPyD-uAQrXntFXWz1w7U1qSzExA4iH48OnxEmYXgF4u5bVvIHOf8UO5Rw&s=10" alt="Fallout 2" class="game-img">
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">Fallout 2</div>
+                        <div class="game-desc">Еталонна класична RPG. Відшукайте G.E.C.K., зберіть Super Tool Kit та визначте долю постапокаліптичної пустки.</div>
+                        <div class="game-footer">
+                            <div class="game-price-block">
+                                <span class="game-price">249 ₴</span>
+                            </div>
+                            <button class="buy-btn" onclick="addToCart()">В кошик</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-img-container">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRcUxdQ6nK0FMxL2awxp3ufBgPR2WMJho1oWeKrGDLBxZyQRM08MSdRg8QYcxzawSKmYAYN4o9Mr3CRZmNmqRZv-5OOzKdWAw6ZngcOvtSU&s=10" alt="ARK" class="game-img">
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">ARK: Survival Evolved</div>
+                        <div class="game-desc">Виживання серед динозаврів. Навчіться готувати кібли для приручення можутьніх істот та побудуйте неприступну базу.</div>
+                        <div class="game-footer">
+                            <div class="game-price-block">
+                                <span class="game-price">399 ₴</span>
+                            </div>
+                            <button class="buy-btn" onclick="addToCart()">В кошик</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- НОВИНКИ -->
+        <section class="catalog-section" id="news">
+            <h2 class="section-title">Новинки</h2>
+            <div class="games-grid-wide">
+                
+                <div class="game-card wide-format">
+                    <div class="game-img-container">
+                        <img src="https://upload.wikimedia.org/wikipedia/en/9/9f/Cyberpunk_2077_box_art.jpg" alt="Cyberpunk 2077" class="game-img">
+                        <span class="badge badge-cyan">Новинка</span>
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">Cyberpunk 2077</div>
+                        <div class="game-desc">Пригодницька рольова гра з відкритим світом у мегаполісі Найт-Сіті. Станьте найманцем і знайдіть імплант, що дарує безсмертя.</div>
+                        <div class="game-footer">
+                            <div class="game-price-block">
+                                <span class="game-price">1299 ₴</span>
+                            </div>
+                            <button class="buy-btn" onclick="addToCart()">В кошик</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ГАРЯЧІ ЗНИЖКИ -->
+        <section class="catalog-section" id="discounts">
+            <h2 class="section-title">Гарячі знижки %</h2>
+            <div class="games-grid-2col">
+                
+                <div class="game-card">
+                    <div class="game-img-container">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSmhFDFhLicO-QxiVj_kZRRl5w9evLtSNVxt3srCZFqhJcKYZy3YULVjs9hwNIPG-Ya7QacxxLKZdNfL1R3k9N8HBofzpn-gJ6rGX6Avp-ENw&s=10" alt="The Witcher 3" class="game-img">
+                        <span class="badge badge-red">-75%</span>
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">The Witcher 3: Wild Hunt</div>
+                        <div class="game-desc">Станьте професійним вбивцею чудовиськ і вирушайте в епічну подорож, щоб знайти Дитя Призначення.</div>
+                        <div class="game-footer">
+                            <div class="game-price-block">
+                                <span class="old-price">1199 ₴</span>
+                                <span class="game-price">299 ₴</span>
+                            </div>
+                            <button class="buy-btn" onclick="addToCart()">В кошик</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="game-card">
+                    <div class="game-img-container">
+                        <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ28Nweu4kZLNiQrpxjFgj8S39leYu53iTQ8V3x7wrZRwsgCoktChutcW5nRB6lsBFPXs502VFGwtWnjECPv9SxPevPl5VRq1twXWExM_FB&s=10" alt="Half-Life 2" class="game-img">
+                        <span class="badge badge-red">-50%</span>
+                    </div>
+                    <div class="game-info">
+                        <div class="game-title">Half-Life 2</div>
+                        <div class="game-desc">Беріть монтіровку і приєднуйтесь до Ґордона Фрімена у боротьбі проти Альянсу в одному з найкращих шутерів усіх часів.</div>
+                        <div class="game-footer">
+                            <div class="game-price-block">
+                                <span class="old-price">229 ₴</span>
+                                <span class="game-price">114 ₴</span>
+                            </div>
+                            <button class="buy-btn" onclick="addToCart()">В кошик</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Логіка кошика на JavaScript -->
+    <script>
+        let count = 0;
+        const countElement = document.getElementById('cart-count');
+        const cartBtn = document.querySelector('.cart-btn');
+
+        function addToCart() {
+            count++;
+            countElement.innerText = count;
+            
+            // Легка анімація пульсації кнопки при додаванні
+            cartBtn.classList.add('bump');
+            setTimeout(() => {
+                cartBtn.classList.remove('bump');
+            }, 300);
+        }
+    </script>
+
+</body>
+</html>
